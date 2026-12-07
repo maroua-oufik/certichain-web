@@ -1,0 +1,12 @@
+# compose.yaml : décrit les deux services de CertiChain et les lance ensemble
+services:
+  web:                          # service 1 : l'application Flask
+    build: .                    # image construite à partir du Dockerfile du dossier courant
+    ports:
+      - "5000:5000"             # port du PC : port du conteneur
+    environment:
+      - REDIS_HOST=redis        # l'application cherche Redis à l'adresse "redis" (le nom du service)
+    depends_on:
+      - redis                   # démarrer redis avant web
+  redis:                        # service 2 : la base de données
+    image: redis:7-alpine       # image officielle, téléchargée automatiquement depuis Docker Hub

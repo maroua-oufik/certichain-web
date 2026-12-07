@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- base.html : la mise en page commune à toutes les pages de CertiChain -->
+<html lang="fr">                <!-- début de la page, langue : français -->
+<head>                          <!-- en-tête : informations sur la page, invisibles à l'écran -->
+  <meta charset="utf-8">        <!-- encodage UTF-8 : affiche correctement les accents (é, è, à) -->
+  <title>CertiChain</title>     <!-- titre affiché dans l'onglet du navigateur -->
+  <style>                       /* début du style (CSS) : l'apparence de la page */
+    body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; }  /* police simple, page centrée, 800 px de large maximum */
+    nav a { margin-right: 16px; }                                   /* espace entre les liens du menu */
+    table { border-collapse: collapse; width: 100%; }               /* tableau sur toute la largeur, bordures fusionnées */
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }  /* cellules encadrées de gris, texte à gauche */
+    label { display: block; margin-top: 12px; }                     /* chaque champ du formulaire sur sa propre ligne */
+    input, select { width: 100%; padding: 6px; }                    /* champs de saisie sur toute la largeur */
+    button { margin-top: 16px; padding: 8px 16px; }                 /* bouton espacé et plus grand */
+  </style>                      <!-- fin du style -->
+</head>                         <!-- fin de l'en-tête -->
+<body>                          <!-- corps : tout ce qui s'affiche à l'écran -->
+  <h1>CertiChain</h1>           <!-- grand titre, présent sur toutes les pages -->
+  <nav>                         <!-- menu de navigation -->
+    <a href="{{ url_for('liste') }}">Attestations</a>               <!-- lien vers la liste ; Flask calcule l'adresse de la fonction liste() -->
+    <a href="{{ url_for('emettre') }}">Émettre une attestation</a>  <!-- lien vers le formulaire (fonction emettre()) -->
+  </nav>                        <!-- fin du menu -->
+  <hr>                          <!-- ligne horizontale de séparation -->
+  {% block contenu %}{% endblock %}  <!-- emplacement réservé : chaque page y place son propre contenu -->
+</body>                         <!-- fin du corps -->
+</html>                         <!-- fin de la page -->

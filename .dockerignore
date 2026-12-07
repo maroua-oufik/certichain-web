@@ -1,0 +1,7 @@
+# Fichiers et dossiers à ne pas copier dans l'image
+# Historique Git : inutile pour faire tourner l'application, et alourdirait l'image
+.git
+# Fichiers temporaires de Python
+__pycache__
+# Environnement virtuel Python local
+.venv
