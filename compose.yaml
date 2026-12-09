@@ -10,3 +10,9 @@ services:
       - redis                   # démarrer redis avant web
   redis:                        # service 2 : la base de données
     image: redis:7-alpine       # image officielle, téléchargée automatiquement depuis Docker Hub
+    command: redis-server --appendonly yes   # écrire chaque modification sur le disque
+    volumes:
+      - redis-data:/data        # brancher le volume "redis-data" sur le dossier /data du conteneur
+
+volumes:                        # déclaration des volumes utilisés plus haut
+  redis-data:                   # volume géré par Docker : il survit à la suppression des conteneurs
