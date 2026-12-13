@@ -22,5 +22,6 @@
   </nav>                        <!-- fin du menu -->
   <hr>                          <!-- ligne horizontale de séparation -->
   {% block contenu %}{% endblock %}  <!-- emplacement réservé : chaque page y place son propre contenu -->
+  <footer><hr><small>CertiChain {{ version[:7] }} · servi par {{ machine }}</small></footer>  <!-- pied de page : version et nom du Pod -->
 </body>                         <!-- fin du corps -->
 </html>                         <!-- fin de la page -->

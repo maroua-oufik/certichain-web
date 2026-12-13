@@ -1,0 +1,17 @@
+{# verifier.html : la page publique de vérification d'une attestation #}
+{% extends "base.html" %}                 {# reprend la mise en page commune #}
+{% block contenu %}
+<h2>Vérification de {{ identifiant }}</h2>
+{% if attestation %}                      {# l'attestation existe dans Redis #}
+<p><strong>✅ Attestation trouvée</strong></p>
+<table>
+  <tr><th>Apprenant</th><td>{{ attestation.nom }}</td></tr>
+  <tr><th>Formation</th><td>{{ attestation.formation }}</td></tr>
+  <tr><th>Date de fin</th><td>{{ attestation.date_fin }}</td></tr>
+  <tr><th>Mention</th><td>{{ attestation.mention }}</td></tr>
+  <tr><th>Émise le</th><td>{{ attestation.emise_le }}</td></tr>
+</table>
+{% else %}                                {# aucun enregistrement avec cet identifiant #}
+<p><strong>❌ Attestation inconnue</strong> : aucun document émis par CertiChain ne porte cet identifiant.</p>
+{% endif %}
+{% endblock %}

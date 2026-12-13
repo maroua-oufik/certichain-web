@@ -19,6 +19,10 @@ COPY app.py .
 # 6. Copier le dossier des pages HTML
 COPY templates/ templates/
 
+# Version affichée en bas de page (le pipeline y mettra l'identifiant du commit)
+ARG VERSION=dev
+ENV APP_VERSION=$VERSION
+
 # 7. Indiquer que l'application écoute sur le port 5000 (documentation pour qui lit l'image)
 EXPOSE 5000
 
