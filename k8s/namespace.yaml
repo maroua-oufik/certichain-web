@@ -1,0 +1,5 @@
+# namespace.yaml : un espace rangé pour tous les objets du projet CertiChain
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: certichain

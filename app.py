@@ -1,5 +1,6 @@
 # --- Importations : les outils dont l'application a besoin ---
 import os                                  # lire les variables d'environnement (ex. REDIS_HOST)
+import socket                              # connaître le nom de la machine (le nom du Pod)
 from datetime import date, datetime        # obtenir l'année en cours, la date et l'heure
 
 import redis                               # bibliothèque pour parler à la base de données Redis
@@ -7,6 +8,7 @@ from flask import Flask, redirect, render_template, request, url_for  # les outi
 
 # --- Création de l'application et connexion à Redis ---
 app = Flask(__name__)                      # crée l'application web Flask
+# [MVC] MODÈLE : la connexion à Redis et tous les appels db.* (incr, hset, lpush, lrange, hgetall)
 db = redis.Redis(                          # prépare la connexion à Redis
     host=os.getenv("REDIS_HOST", "localhost"),  # adresse de Redis : la variable REDIS_HOST, sinon "localhost"
     port=6379,                             # port standard de Redis
@@ -14,6 +16,15 @@ db = redis.Redis(                          # prépare la connexion à Redis
     socket_connect_timeout=1,              # abandonner après 1 seconde si Redis ne répond pas
 )
 
+
+# --- Informations affichées en bas de chaque page ---
+@app.context_processor
+def infos():
+    return {"version": os.getenv("APP_VERSION", "dev"), "machine": socket.gethostname()}
+
+
+# [MVC] CONTRÔLEUR : chaque fonction sous @app.route reçoit une requête et décide quoi faire
+# [MVC] VUE : render_template remplit un fichier de templates/ et renvoie la page HTML
 
 # --- Page d'accueil ---
 @app.route("/")                            # adresse : http://localhost:5000/
@@ -46,6 +57,15 @@ def liste():
     identifiants = db.lrange("attestations", 0, -1)  # récupère tous les identifiants (le plus récent d'abord)
     attestations = [db.hgetall(f"attestation:{i}") for i in identifiants]  # lit le détail de chacune
     return render_template("attestations.html", attestations=attestations)  # les affiche dans la page
+
+
+# --- Vérifier une attestation (page publique) ---
+@app.route("/verifier/<identifiant>")      # adresse : http://localhost:5000/verifier/CC-2026-0001
+def verifier(identifiant):
+    attestation = db.hgetall(f"attestation:{identifiant}")  # cherche l'attestation dans Redis ({} si absente)
+    if not attestation:                                      # rien trouvé
+        return render_template("verifier.html", identifiant=identifiant, attestation=None), 404
+    return render_template("verifier.html", identifiant=identifiant, attestation=attestation)
 
 
 # --- Contrôle de santé (servira à Kubernetes au TP 2) ---

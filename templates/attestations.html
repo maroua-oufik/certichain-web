@@ -7,7 +7,7 @@
   <tr><th>Identifiant</th><th>Apprenant</th><th>Formation</th><th>Date de fin</th><th>Mention</th><th>Émise le</th></tr>  {# ligne des titres de colonnes #}
   {% for a in attestations %}             {# boucle : une ligne par attestation, "a" désigne l'attestation en cours #}
   <tr>
-    <td>{{ a.identifiant }}</td><td>{{ a.nom }}</td><td>{{ a.formation }}</td>  {# {{ ... }} affiche une valeur #}
+    <td><a href="{{ url_for('verifier', identifiant=a.identifiant) }}">{{ a.identifiant }}</a></td><td>{{ a.nom }}</td><td>{{ a.formation }}</td>  {# {{ ... }} affiche une valeur #}
     <td>{{ a.date_fin }}</td><td>{{ a.mention }}</td><td>{{ a.emise_le }}</td>
   </tr>
   {% endfor %}                            {# fin de la boucle #}
