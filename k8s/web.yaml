@@ -15,8 +15,8 @@ spec:
     spec:
       containers:
         - name: web
-          image: certichain-web:local    # image construite sur le PC et chargée dans kind (4.1)
-          imagePullPolicy: IfNotPresent  # ne pas la chercher sur Docker Hub : elle est déjà dans le cluster
+          image: oufik/certichain-web:bcb359be61dce3b06d05ac99304f88b577ad6002   # image publiée sur Docker Hub par le pipeline (partie 7)
+          imagePullPolicy: IfNotPresent  # la télécharger depuis Docker Hub seulement si le cluster ne l'a pas déjà
           ports:
             - containerPort: 5000
           env:
