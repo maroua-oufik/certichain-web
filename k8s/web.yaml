@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: oufik/certichain-web:9b88bffdffe10d1c5c10bf842cd49fb2ba838f1b   # image publiée sur Docker Hub par le pipeline (partie 7)
+          image: oufik/certichain-web:bcb359be61dce3b06d05ac99304f88b577ad6002   # image publiée sur Docker Hub par le pipeline (partie 7)
           imagePullPolicy: IfNotPresent  # la télécharger depuis Docker Hub seulement si le cluster ne l'a pas déjà
           ports:
             - containerPort: 5000
