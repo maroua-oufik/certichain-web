@@ -5,3 +5,5 @@
 __pycache__
 # Environnement virtuel Python local
 .venv
+.terraform/
+*.tfstate*
