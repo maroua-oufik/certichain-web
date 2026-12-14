@@ -13,11 +13,13 @@ COPY requirements.txt .
 #    Cette étape est mise en cache : elle n'est refaite que si requirements.txt change
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 5. Copier le code de l'application
+# 5. Copier le code, rangé en MVC : le point d'entrée, le Modèle, les Contrôleurs
 COPY app.py .
+COPY models/ models/
+COPY controllers/ controllers/
 
-# 6. Copier le dossier des pages HTML
-COPY templates/ templates/
+# 6. Copier les Vues (les pages HTML)
+COPY views/ views/
 
 # Version affichée en bas de page (le pipeline y mettra l'identifiant du commit)
 ARG VERSION=dev
