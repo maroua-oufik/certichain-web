@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- base.html : la mise en page commune à toutes les pages de CertiChain -->
+<html lang="fr">                <!-- début de la page, langue : français -->
+<head>                          <!-- en-tête : informations sur la page, invisibles à l'écran -->
+  <meta charset="utf-8">        <!-- encodage UTF-8 : affiche correctement les accents (é, è, à) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">  <!-- s'adapte aux écrans de téléphone -->
+  <title>CertiChain</title>     <!-- titre affiché dans l'onglet du navigateur -->
+  <style>                       /* début du style (CSS) : l'apparence de la page */
+    :root { --bleu: #1d4ed8; --marine: #0b1f3a; --fond: #eef3fb; --ligne: #dbe4f0; --texte: #1e293b; --gris: #64748b; }  /* les couleurs, définies une seule fois */
+    * { box-sizing: border-box; }                                   /* les tailles incluent les bordures */
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--texte); background: linear-gradient(180deg, #dfe9f8, var(--fond) 320px); min-height: 100vh; }  /* fond dégradé bleu très clair */
+    header { background: var(--marine); color: #fff; }              /* bandeau du haut, bleu marine */
+    .barre { max-width: 960px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }  /* logo à gauche, menu à droite */
+    .logo { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }  /* le logo est un lien vers la liste */
+    .logo span.pastille { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, #3b82f6, #1d4ed8); font-weight: 800; font-size: 20px; }  /* carré bleu avec « C » */
+    .logo b { font-size: 22px; letter-spacing: .3px; }               /* nom de l'application */
+    .logo small { display: block; color: #9fb4d4; font-size: 12px; }  /* sous-titre */
+    nav { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }  /* menu poussé à droite */
+    nav a { color: #dbe7ff; text-decoration: none; padding: 9px 16px; border-radius: 999px; border: 1px solid #284a7a; font-weight: 600; font-size: 14px; }  /* liens en forme de pilule */
+    nav a:hover { background: #fff; color: var(--marine); }         /* survol : pilule blanche */
+    main { max-width: 960px; margin: 32px auto; padding: 0 24px; }  /* contenu centré */
+    .carte { background: #fff; border: 1px solid var(--ligne); border-radius: 18px; padding: 28px 32px; box-shadow: 0 12px 32px rgba(11, 31, 58, .08); }  /* carte blanche avec ombre douce */
+    h2 { margin: 0 0 20px; font-size: 24px; color: var(--marine); }  /* titre de chaque page */
+    table { border-collapse: separate; border-spacing: 0; width: 100%; border: 1px solid var(--ligne); border-radius: 12px; overflow: hidden; font-size: 14px; }  /* tableau aux coins arrondis */
+    th { background: #f1f5fb; color: var(--marine); text-align: left; padding: 12px 14px; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }  /* titres de colonnes */
+    td { padding: 12px 14px; border-top: 1px solid var(--ligne); }   /* cellules aérées */
+    tr:hover td { background: #f8fbff; }                            /* ligne survolée légèrement colorée */
+    td a { font-family: Consolas, monospace; font-weight: 700; color: var(--bleu); background: #eaf1ff; padding: 3px 8px; border-radius: 6px; text-decoration: none; white-space: nowrap; }  /* identifiant en badge cliquable */
+    label { display: block; margin-top: 16px; font-weight: 600; font-size: 14px; color: var(--marine); }  /* chaque champ sur sa ligne */
+    input, select { width: 100%; margin-top: 6px; padding: 11px 12px; border: 1px solid #c8d5e6; border-radius: 10px; font: inherit; background: #fbfdff; }  /* champs arrondis */
+    input:focus, select:focus { outline: 3px solid #bfdbfe; border-color: var(--bleu); }  /* champ actif entouré de bleu */
+    button { margin-top: 22px; padding: 12px 26px; border: 0; border-radius: 10px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font: 700 15px "Segoe UI", sans-serif; cursor: pointer; box-shadow: 0 6px 16px rgba(29, 78, 216, .3); }  /* bouton bleu */
+    button:hover { filter: brightness(1.08); }                      /* bouton survolé un peu plus clair */
+    p strong { font-size: 18px; }                                   /* résultat de la vérification bien visible */
+    footer { max-width: 960px; margin: 0 auto 32px; padding: 0 24px; color: var(--gris); font-size: 13px; text-align: center; }  /* pied de page discret */
+    footer small { background: #fff; border: 1px solid var(--ligne); border-radius: 999px; padding: 6px 14px; }  /* pied de page en pilule */
+  </style>                      <!-- fin du style -->
+</head>                         <!-- fin de l'en-tête -->
+<body>                          <!-- corps : tout ce qui s'affiche à l'écran -->
+  <header>                      <!-- bandeau du haut -->
+    <div class="barre">
+      <a class="logo" href="{{ url_for('attestation.liste') }}"><span class="pastille">C</span><span><b>CertiChain</b><small>Attestations vérifiables</small></span></a>  <!-- logo et nom -->
+      <nav>                     <!-- menu de navigation -->
+        <a href="{{ url_for('attestation.liste') }}">Attestations</a>               <!-- lien vers la liste ; Flask calcule l'adresse de la fonction liste() du contrôleur -->
+        <a href="{{ url_for('attestation.emettre') }}">Émettre une attestation</a>  <!-- lien vers le formulaire (fonction emettre() du contrôleur) -->
+      </nav>                    <!-- fin du menu -->
+    </div>
+  </header>                     <!-- fin du bandeau -->
+  <main><div class="carte">     <!-- le contenu de la page, dans une carte blanche -->
+  {% block contenu %}{% endblock %}  <!-- emplacement réservé : chaque page y place son propre contenu -->
+  </div></main>
+  <footer><small>CertiChain {{ version[:7] }} · servi par {{ machine }} · architecture MVC</small></footer>  <!-- version, nom du Pod, architecture -->
+</body>                         <!-- fin du corps -->
+</html>                         <!-- fin de la page -->

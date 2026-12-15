@@ -1,0 +1,19 @@
+{# emettre.html : le formulaire pour émettre une nouvelle attestation #}
+{% extends "base.html" %}                 {# reprend la mise en page commune (titre, menu, style) #}
+{% block contenu %}                       {# début du contenu propre à cette page #}
+<h2>Émettre une attestation</h2>          {# titre de la page #}
+<form method="post">                      {# formulaire envoyé en POST à la même adresse : /emettre #}
+  <label>Nom de l'apprenant <input name="nom" required></label>   {# champ "nom", obligatoire (required) #}
+  <label>Formation <input name="formation" value="Cloud, DevOps et DevSecOps" required></label>  {# champ pré-rempli, modifiable #}
+  <label>Date de fin <input type="date" name="date_fin" required></label>  {# type="date" : affiche un calendrier #}
+  <label>Mention                          {# liste déroulante des mentions #}
+    <select name="mention">               {# la valeur choisie sera envoyée sous le nom "mention" #}
+      <option>Passable</option>
+      <option>Assez bien</option>
+      <option>Bien</option>
+      <option>Très bien</option>
+    </select>
+  </label>
+  <button type="submit">Émettre</button>  {# bouton qui envoie le formulaire #}
+</form>
+{% endblock %}                            {# fin du contenu de la page #}

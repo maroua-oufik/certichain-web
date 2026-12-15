@@ -1,0 +1,6 @@
+{# erreur.html : page affichée quand Redis ne répond pas (voir redis_indisponible() dans app.py) #}
+{% extends "base.html" %}                 {# reprend la mise en page commune #}
+{% block contenu %}                       {# début du contenu propre à cette page #}
+<h2>Base de données indisponible</h2>     {# titre du message d'erreur #}
+<p>Redis ne répond pas. Vérifiez que le service redis est démarré.</p>  {# explication pour l'utilisateur #}
+{% endblock %}                            {# fin du contenu de la page #}
