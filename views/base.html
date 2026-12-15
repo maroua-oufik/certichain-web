@@ -49,6 +49,6 @@
   <main><div class="carte">     <!-- le contenu de la page, dans une carte blanche -->
   {% block contenu %}{% endblock %}  <!-- emplacement réservé : chaque page y place son propre contenu -->
   </div></main>
-  <footer><small>CertiChain {{ version[:7] }} · servi par {{ machine }} · architecture MVC</small></footer>  <!-- version, nom du Pod, architecture -->
+  <footer><small>CertiChain {{ version[:7] }} · servi par {{ machine }} · architecture MVC · <a href="{{ url_for('admin.tableau') }}">Administration</a></small></footer>  <!-- version, nom du Pod, architecture, lien admin -->
 </body>                         <!-- fin du corps -->
 </html>                         <!-- fin de la page -->
