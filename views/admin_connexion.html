@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h2>Connexion administrateur</h2>
+{% if erreur %}<p>❌ {{ erreur }}</p>{% endif %}
+<form method="post">
+  <input type="hidden" name="jeton" value="{{ session['jeton'] }}">
+  <label>Mot de passe <input type="password" name="mot_de_passe" required></label>
+  <button type="submit">Se connecter</button>
+</form>
+{% endblock %}
