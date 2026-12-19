@@ -1,27 +1,22 @@
+{# admin.html : le tableau de bord de l'administrateur (version corrigée) #}
 {% extends "base.html" %}
 {% block contenu %}
 <h2>Administration ({{ attestations|length }} attestations)</h2>
-{% if attestations %}
+<p><a href="{{ url_for('admin.deconnexion') }}">Se déconnecter</a></p>
 <table>
   <tr><th>Identifiant</th><th>Apprenant</th><th>Formation</th><th>Action</th></tr>
   {% for a in attestations %}
   <tr>
-    <td><a href="{{ url_for('attestation.verifier', identifiant=a.identifiant) }}">{{ a.identifiant }}</a></td>
-    <td>{{ a.nom }}</td><td>{{ a.formation }}</td>
+    <td>{{ a.identifiant }}</td>
+    <td>{{ a.nom }}</td>                                               {# faille 1 : plus de filtre safe, Jinja échappe le texte #}
+    <td>{{ a.formation }}</td>
     <td>
-      <form method="post" action="{{ url_for('admin.supprimer', identifiant=a.identifiant) }}">
-        <input type="hidden" name="jeton" value="{{ session['jeton'] }}">
-        <button type="submit" style="margin:0">Supprimer</button>
+      <form method="post" action="{{ url_for('admin.supprimer', identifiant=a.identifiant) }}">  {# faille 2 : un formulaire POST #}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">                      {# faille 6 : jeton anti-CSRF #}
+        <button type="submit">Supprimer</button>
       </form>
     </td>
   </tr>
   {% endfor %}
 </table>
-{% else %}
-<p>Aucune attestation.</p>
-{% endif %}
-<form method="post" action="{{ url_for('admin.deconnexion') }}">
-  <input type="hidden" name="jeton" value="{{ session['jeton'] }}">
-  <button type="submit">Se déconnecter</button>
-</form>
 {% endblock %}

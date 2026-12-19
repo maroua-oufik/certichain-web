@@ -3,3 +3,6 @@
 
 flask>=3.0   # cadre web : crée l'application, les pages et les adresses (routes)
 redis>=5.0   # client Redis : permet à l'application de lire et d'écrire dans la base de données
+gunicorn>=22.0       # serveur web de production : remplace le serveur de développement de Flask
+Flask-WTF>=1.2       # protection CSRF : un jeton secret dans chaque formulaire
+Flask-Limiter>=3.5   # limite le nombre de requêtes (ex. 5 essais de connexion par minute)

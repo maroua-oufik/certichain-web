@@ -3,6 +3,7 @@
 {% block contenu %}                       {# début du contenu propre à cette page #}
 <h2>Émettre une attestation</h2>          {# titre de la page #}
 <form method="post">                      {# formulaire envoyé en POST à la même adresse : /emettre #}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">   {# faille 6 : jeton anti-CSRF, vérifié par Flask-WTF #}
   <label>Nom de l'apprenant <input name="nom" required></label>   {# champ "nom", obligatoire (required) #}
   <label>Formation <input name="formation" value="Cloud, DevOps et DevSecOps" required></label>  {# champ pré-rempli, modifiable #}
   <label>Date de fin <input type="date" name="date_fin" required></label>  {# type="date" : affiche un calendrier #}

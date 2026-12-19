@@ -1,67 +1,55 @@
-# controllers/admin_controller.py : le CONTRÔLEUR de l'espace administrateur
+# controllers/admin_controller.py : l'espace administrateur de CertiChain (version corrigée)
 import hmac
 import os
-import secrets
+from functools import wraps
 
-from flask import Blueprint, abort, redirect, render_template, request, session, url_for
+from flask import Blueprint, redirect, render_template, request, session, url_for
 
-from models.attestation import Attestation, db
+from extensions import limiter
+from models.attestation import Attestation
 
-admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
+admin_bp = Blueprint("admin", __name__, url_prefix="/admin")   # toutes les adresses commencent par /admin
 
-# Mot de passe : variable ADMIN_PASSWORD, sinon mot de passe aléatoire affiché dans les logs
-MOT_DE_PASSE = os.getenv("ADMIN_PASSWORD")
-if not MOT_DE_PASSE:
-    MOT_DE_PASSE = secrets.token_urlsafe(9)
-    print(f"Mot de passe administrateur : {MOT_DE_PASSE}", flush=True)
+ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]                   # faille 3 : lu dans le fichier .env, plus dans le code
 
 
-# Clé qui signe la session (exécutée quand app.py branche le blueprint)
-@admin_bp.record_once
-def configurer(etat):
-    etat.app.secret_key = etat.app.secret_key or os.getenv("SECRET_KEY") or secrets.token_hex(32)
-
-
-# Vérifie le jeton caché des formulaires (protection CSRF)
-@admin_bp.before_request
-def verifier_jeton():
-    if request.method == "POST":
-        attendu = session.get("jeton", "")
-        if not attendu or not hmac.compare_digest(request.form.get("jeton", "").encode(), attendu.encode()):
-            abort(400)
-    else:
-        session.setdefault("jeton", secrets.token_hex(16))
+def connexion_requise(vue):
+    """Faille 2 : renvoie vers la page de connexion si l'administrateur n'est pas connecté."""
+    @wraps(vue)
+    def verifiee(*args, **kwargs):
+        if not session.get("admin"):
+            return redirect(url_for("admin.connexion"))
+        return vue(*args, **kwargs)
+    return verifiee
 
 
 @admin_bp.route("/connexion", methods=["GET", "POST"])
+@limiter.limit("5 per minute", methods=["POST"])               # faille 5 : 5 essais par minute au maximum
 def connexion():
     erreur = None
     if request.method == "POST":
-        saisi = request.form.get("mot_de_passe", "")
-        if hmac.compare_digest(saisi.encode(), MOT_DE_PASSE.encode()):
-            session["admin"] = True
+        if hmac.compare_digest(request.form["mot_de_passe"], ADMIN_PASSWORD):   # comparaison qui ne révèle rien par sa durée
+            session.clear()
+            session["admin"] = True                             # on retient la connexion dans la session
             return redirect(url_for("admin.tableau"))
-        erreur = "Mot de passe incorrect."
+        erreur = "Mot de passe incorrect"
     return render_template("admin_connexion.html", erreur=erreur)
 
 
 @admin_bp.route("/")
+@connexion_requise                                              # faille 2 : connexion obligatoire
 def tableau():
-    if not session.get("admin"):
-        return redirect(url_for("admin.connexion"))
     return render_template("admin.html", attestations=Attestation.lister())
 
 
-@admin_bp.route("/supprimer/<identifiant>", methods=["POST"])
+@admin_bp.route("/supprimer/<identifiant>", methods=["POST"])  # faille 2 : POST seulement, plus de simple lien
+@connexion_requise                                              # faille 2 : connexion obligatoire
 def supprimer(identifiant):
-    if not session.get("admin"):
-        abort(403)
-    db.delete(f"attestation:{identifiant}")
-    db.lrem("attestations", 0, identifiant)
+    Attestation.supprimer(identifiant)
     return redirect(url_for("admin.tableau"))
 
 
-@admin_bp.route("/deconnexion", methods=["POST"])
+@admin_bp.route("/deconnexion")
 def deconnexion():
-    session.pop("admin", None)
+    session.clear()                                             # oublie la connexion
     return redirect(url_for("attestation.liste"))
