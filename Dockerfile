@@ -13,11 +13,14 @@ COPY requirements.txt .
 #    Cette étape est mise en cache : elle n'est refaite que si requirements.txt change
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 5. Copier le code de l'application
+# 5. Copier le code, rangé en MVC : le point d'entrée, le Modèle, les Contrôleurs
 COPY app.py .
+COPY models/ models/
+COPY controllers/ controllers/
+COPY extensions.py .
 
-# 6. Copier le dossier des pages HTML
-COPY templates/ templates/
+# 6. Copier les Vues (les pages HTML)
+COPY views/ views/
 
 # Version affichée en bas de page (le pipeline y mettra l'identifiant du commit)
 ARG VERSION=dev
@@ -26,7 +29,9 @@ ENV APP_VERSION=$VERSION
 # 7. Indiquer que l'application écoute sur le port 5000 (documentation pour qui lit l'image)
 EXPOSE 5000
 
-# 8. Commande lancée au démarrage du conteneur : démarrer Flask
-#    --host=0.0.0.0 : accepter les connexions venant de l'extérieur du conteneur (sinon inaccessible)
-#    --port=5000    : écouter sur le port 5000
-CMD ["flask", "--app", "app", "run", "--host=0.0.0.0", "--port=5000"]
+# 8. Commande lancée au démarrage : Gunicorn, un serveur fait pour la production (faille 4)
+#    --bind 0.0.0.0:5000 : écouter sur le port 5000, accessible depuis l'extérieur du conteneur
+#    --workers 1 --threads 4 : un processus qui répond à 4 visiteurs à la fois
+#                              (un seul processus : le compteur d'essais de connexion est partagé)
+#    app:app             : dans le fichier app.py, l'objet app
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "4", "app:app"]

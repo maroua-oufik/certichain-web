@@ -6,6 +6,8 @@ services:
       - "5000:5000"             # port du PC : port du conteneur
     environment:
       - REDIS_HOST=redis        # l'application cherche Redis à l'adresse "redis" (le nom du service)
+    env_file:
+      - .env                    # SECRET_KEY et ADMIN_PASSWORD, lus dans le fichier .env (jamais sur GitHub)
     depends_on:
       - redis                   # démarrer redis avant web
   redis:                        # service 2 : la base de données

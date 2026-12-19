@@ -1,0 +1,15 @@
+{# admin_connexion.html : le formulaire de connexion de l'administrateur #} {%
+extends "base.html" %} {% block contenu %}
+<h2>Espace administrateur</h2>
+{% if erreur %}
+<p style="color: #b00">{{ erreur }}</p>
+{% endif %} {# message si le mot de passe est faux #}
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" /> {# faille
+  6 : jeton anti-CSRF #}
+  <label
+    >Mot de passe <input type="password" name="mot_de_passe" required
+  /></label>
+  <button type="submit">Se connecter</button>
+</form>
+{% endblock %}
