@@ -29,8 +29,25 @@
           Ensure that the last USER in a Dockerfile is a USER other than 'root'.                            
           Details: https://sg.run/Gbvn                                                                      
                                                                                                             
-           ▶▶┆ Autofix ▶ USER non-root CMD ["flask", "--app", "app", "run", "--host=0.0.0.0", "--port=5000"]
-           34┆ CMD ["flask", "--app", "app", "run", "--host=0.0.0.0", "--port=5000"]
+           ▶▶┆ Autofix ▶ USER non-root CMD ["flask", "--app", "app", "run", "--host=0.0.0.0", "--port=5000", "--debug"]
+           33┆ CMD ["flask", "--app", "app", "run", "--host=0.0.0.0", "--port=5000", "--debug"]
+          
+    app.py
+    ❯❱ python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host
+          ❰❰ Blocking ❱❱
+          Running flask app with host 0.0.0.0 could expose the server publicly.
+          Details: https://sg.run/eLby                                         
+                                                                               
+           24┆ app.run(host="0.0.0.0", port=5000, debug=True)
+   
+    ❯❱ python.flask.security.audit.debug-enabled.debug-enabled
+          ❰❰ Blocking ❱❱
+          Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will   
+          leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug'
+          using system environment variables.                                                                 
+          Details: https://sg.run/dKrd                                                                        
+                                                                                                              
+           24┆ app.run(host="0.0.0.0", port=5000, debug=True)
                   
     k8s/redis.yaml
      ❱ yaml.kubernetes.security.run-as-non-root.run-as-non-root
@@ -95,22 +112,6 @@
                                                                                                               
            ▶▶┆ Autofix ▶ securityContext: allowPrivilegeEscalation: false name
            17┆ - name: web
-                    
-    views/admin.html
-    ❯❱ python.django.security.django-no-csrf-token.django-no-csrf-token
-          ❰❰ Blocking ❱❱
-          Manually-created forms in django templates should specify a csrf_token to prevent CSRF attacks.
-          Details: https://sg.run/N0Bp                                                                   
-                                                                                                         
-           12┆ <form method="post" action="{{ url_for('admin.supprimer', identifiant=a.identifiant) }}">
-           13┆   <input type="hidden" name="jeton" value="{{ session['jeton'] }}">
-           14┆   <button type="submit" style="margin:0">Supprimer</button>
-           15┆ </form>
-            ⋮┆----------------------------------------
-           23┆ <form method="post" action="{{ url_for('admin.deconnexion') }}">
-           24┆   <input type="hidden" name="jeton" value="{{ session['jeton'] }}">
-           25┆   <button type="submit">Se déconnecter</button>
-           26┆ </form>
                               
     views/admin_connexion.html
     ❯❱ python.django.security.django-no-csrf-token.django-no-csrf-token
@@ -118,8 +119,7 @@
           Manually-created forms in django templates should specify a csrf_token to prevent CSRF attacks.
           Details: https://sg.run/N0Bp                                                                   
                                                                                                          
-            5┆ <form method="post">
-            6┆   <input type="hidden" name="jeton" value="{{ session['jeton'] }}">
+            6┆ <form method="post">
             7┆   <label>Mot de passe <input type="password" name="mot_de_passe" required></label>
             8┆   <button type="submit">Se connecter</button>
             9┆ </form>

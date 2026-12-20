@@ -116,14 +116,12 @@
           Manually-created forms in django templates should specify a csrf_token to prevent CSRF attacks.
           Details: https://sg.run/N0Bp                                                                   
                                                                                                          
-            7┆ <form method="post">
-            8┆   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" /> {# faille
-            9┆   6 : jeton anti-CSRF #}
-           10┆   <label
-           11┆     >Mot de passe <input type="password" name="mot_de_passe" required
-           12┆   /></label>
-           13┆   <button type="submit">Se connecter</button>
-           14┆ </form>
+            6┆ <form method="post">
+            7┆   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">   {# faille 6 : jeton
+               anti-CSRF #}                                                                              
+            8┆   <label>Mot de passe <input type="password" name="mot_de_passe" required></label>
+            9┆   <button type="submit">Se connecter</button>
+           10┆ </form>
                       
     views/emettre.html
     ❯❱ python.django.security.django-no-csrf-token.django-no-csrf-token

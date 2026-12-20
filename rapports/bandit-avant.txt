@@ -1,31 +1,59 @@
-Run started:2026-12-17 21:10:10.142473+00:00
+Run started:2026-12-14 12:10:52.844464+00:00
 
 Test results:
 >> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'dev'
    Severity: Low   Confidence: Medium
    CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
-   Location: ./app.py:15:17
-14	#ce que j'ai ajoute
-15	app.secret_key = "dev"
-16	#fin
+   Location: ./app.py:11:17
+10	app = Flask(__name__, template_folder="views")   # les VUES sont rangées dans views/
+11	app.secret_key = "dev"                           # clé qui signe le cookie de session
+12	app.register_blueprint(attestation_bp)           # branche les routes du contrôleur
+
+--------------------------------------------------
+>> Issue: [B201:flask_debug_true] A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.
+   Severity: High   Confidence: Medium
+   CWE: CWE-94 (https://cwe.mitre.org/data/definitions/94.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b201_flask_debug_true.html
+   Location: ./app.py:24:4
+23	if __name__ == "__main__":
+24	    app.run(host="0.0.0.0", port=5000, debug=True)
+
+--------------------------------------------------
+>> Issue: [B104:hardcoded_bind_all_interfaces] Possible binding to all interfaces.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-605 (https://cwe.mitre.org/data/definitions/605.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b104_hardcoded_bind_all_interfaces.html
+   Location: ./app.py:24:17
+23	if __name__ == "__main__":
+24	    app.run(host="0.0.0.0", port=5000, debug=True)
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'admin123'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: ./controllers/admin_controller.py:9:17
+8	
+9	ADMIN_PASSWORD = "admin123"                                     # mot de passe de l'administrateur
+10	
 
 --------------------------------------------------
 
 Code scanned:
-	Total lines of code: 132
+	Total lines of code: 117
 	Total lines skipped (#nosec): 0
 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
 
 Run metrics:
 	Total issues (by severity):
 		Undefined: 0
-		Low: 1
-		Medium: 0
-		High: 0
+		Low: 2
+		Medium: 1
+		High: 1
 	Total issues (by confidence):
 		Undefined: 0
 		Low: 0
-		Medium: 1
+		Medium: 4
 		High: 0
 Files skipped (0):

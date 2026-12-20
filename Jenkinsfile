@@ -3,7 +3,7 @@ pipeline {
     agent any                                        // n'importe quelle machine Jenkins avec Docker
 
     environment {
-        IMAGE = 'oufik/certichain-web'
+        IMAGE = 'rihabezidani/certichain-web'
     }
 
     stages {
@@ -15,7 +15,7 @@ pipeline {
         }
         stage('Publier') {
             steps {
-                // identifiants Docker Hub enregistrés dans Jenkins sous le nom « dockerhub » 
+                // identifiants Docker Hub enregistrés dans Jenkins sous le nom « dockerhub »
                 withCredentials([usernamePassword(credentialsId: 'dockerhub',
                                  usernameVariable: 'DH_USER', passwordVariable: 'DH_TOKEN')]) {
                     sh 'echo $DH_TOKEN | docker login -u $DH_USER --password-stdin'

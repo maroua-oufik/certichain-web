@@ -51,3 +51,9 @@ class Attestation:
     def lister():
         identifiants = db.lrange("attestations", 0, -1)
         return [a for a in (Attestation.trouver(i) for i in identifiants) if a]
+
+    # --- Supprimer une attestation (fiche + identifiant dans la liste) ---
+    @staticmethod
+    def supprimer(identifiant):
+        db.delete(f"attestation:{identifiant}")
+        db.lrem("attestations", 0, identifiant)
