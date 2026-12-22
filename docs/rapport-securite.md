@@ -85,3 +85,92 @@ Aucune méthode ne trouve tout : il faut les combiner.
 | 6 – Pas de jeton CSRF          | Formulaires sans jeton       | Jeton présent, 400 sans jeton | f581187 |
 
 Restent pour le TP 4 : conteneur en root, sécurité des Pods Kubernetes, épinglage des actions GitHub.
+
+# TP 4 – Sécuriser la chaîne (v3.0)
+
+## Partie 0 – Les alertes Semgrep de départ
+
+| Cible       | Fichiers                     | Alertes | Problème                                  | Corrigé en |
+|-------------|------------------------------|---------|-------------------------------------------|------------|
+| Conteneur   | Dockerfile                   | 1       | Le conteneur tourne en root               | Partie 1   |
+| Kubernetes  | k8s/redis.yaml, k8s/web.yaml | 4       | Pods sans securityContext                 | Partie 4   |
+| Pipeline    | .github/workflows/image.yml  | 4       | Actions GitHub non épinglées par SHA      | Partie 5   |
+| Formulaires | views/ (3 pages HTML)        | 3       | Faux positif : règle Django, projet Flask | Partie 5   |
+| **Total**   |                              | **12** |                                           |            |
+
+Outil : Semgrep. Rapport complet : rapports/semgrep-tp4-avant.txt
+
+## Partie 1 – Un conteneur sans root
+
+| Vérification                   | Avant     | Après     |
+|--------------------------------|-----------|-----------|
+| docker compose exec web whoami | root      | appuser   |
+| Page http://localhost:5000     | Fonctionne | Fonctionne |
+
+Problème : le conteneur tournait en root. Un pirate qui prend le contrôle
+de l'application aurait eu tous les droits dans le conteneur.
+
+Correction : dans le Dockerfile, création de l'utilisateur appuser (uid 1000),
+puis instruction USER appuser avant la commande de démarrage.
+
+## Partie 2 – Scan de l'image avec Trivy
+
+| Gravité   | Avant  | Après  |
+|-----------|--------|--------|
+| CRITICAL  | 0      | 0      |
+| HIGH      | 56     | 47     |
+| **Total** | **56** | **47** |
+
+Corrections :
+
+- paquets Debian mis à jour (apt-get upgrade) ;
+- pip supprimé de l'image après l'installation des bibliothèques ;
+- versions Python fixées avec == dans requirements.txt.
+
+Les 47 failles restantes viennent des paquets Debian, pas du code de CertiChain.
+
+Rapports complets : rapports/trivy-avant.txt et rapports/trivy-apres.txt
+
+## Partie 3 – Dépendances Python avec pip-audit
+
+| Vérification                | Résultat                       |
+|-----------------------------|--------------------------------|
+| Bibliothèques analysées     | 5, et leurs dépendances        |
+| Versions fixées avec ==     | Oui                            |
+| Failles connues             | No known vulnerabilities found |
+
+Intérêt : une version exacte donne la même bibliothèque à chaque construction,
+et pip-audit sait précisément quelle version vérifier.
+
+Rapport complet : rapports/pip-audit.txt
+
+## Partie 4 – Durcissement Kubernetes
+
+| Protection          | Avant              | Après                             |
+|---------------------|--------------------|-----------------------------------|
+| Utilisateur         | root               | appuser (web), uid 999 (redis)    |
+| Système de fichiers | Écriture partout   | Lecture seule, sauf /tmp et /data |
+| Droits Linux        | Droits par défaut  | Tous retirés (drop ALL)           |
+| Ressources          | Aucune limite      | CPU et mémoire limités            |
+| Mots de passe       | Absents du cluster | Secret certichain-secrets         |
+| Accès à Redis       | Tous les Pods      | Seulement app: web, port 6379     |
+
+Test de la NetworkPolicy : un Pod sans l'étiquette app: web est bloqué,
+un Pod avec l'étiquette app: web reçoit PONG.
+
+## Partie 5 – Pipeline sécurisé
+
+| Protection     | Avant                      | Après                                      |
+|----------------|----------------------------|--------------------------------------------|
+| Actions GitHub | Versions modifiables (@v4) | Épinglées par SHA                          |
+| Permissions    | Réglage par défaut         | contents: read                             |
+| Contrôles      | Aucun                      | Semgrep, Bandit, pip-audit, Trivy          |
+| Publication    | À chaque push sur main     | Sur main, si le job securite est vert      |
+| Mises à jour   | À la main                  | Dependabot, chaque semaine (délai 7 jours) |
+
+Faux positif exclu : la règle Semgrep django-no-csrf-token signale les 3 formulaires.
+Elle cherche la syntaxe de Django. CertiChain utilise Flask-WTF, et chaque formulaire
+contient bien {{ csrf_token() }}.
+
+Trivy ignore les failles sans correctif (--ignore-unfixed) : elles sont suivies dans ce rapport.
+
